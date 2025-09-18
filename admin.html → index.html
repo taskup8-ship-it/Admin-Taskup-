@@ -55,7 +55,7 @@
   const auth = firebase.auth();
   const db = firebase.firestore();
 
-  // Admin email
+  // Admin email (set yours here)
   const ADMIN_EMAIL = "taskup8@gmail.com";
 
   // Admin login
@@ -81,47 +81,48 @@
 
   // Load all users
   async function loadAllUsers() {
-  db.collection("users").onSnapshot(snapshot => {
-    let html = "<table><tr><th>Name</th><th>Email</th><th>Balance</th></tr>";
-    snapshot.forEach(doc => {
-      const u = doc.data();
-      html += `<tr><td>${u.name}</td><td>${u.email}</td><td>₦${u.balance || 0}</td></tr>`;
+    db.collection("users").onSnapshot(snapshot => {
+      let html = "<table><tr><th>Name</th><th>Email</th><th>Balance</th></tr>";
+      snapshot.forEach(doc => {
+        const u = doc.data();
+        html += `<tr><td>${u.name}</td><td>${u.email}</td><td>₦${u.balance || 0}</td></tr>`;
+      });
+      html += "</table>";
+      document.getElementById("users-list").innerHTML = html;
     });
-    html += "</table>";
-    document.getElementById("users-list").innerHTML = html;
-  });
-}
+  }
 
   // Load all withdrawals
   async function loadWithdrawals() {
-  db.collection("withdrawals").orderBy("requestedAt", "desc").onSnapshot(snapshot => {
-    let html = "<table><tr><th>Name</th><th>Bank</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>";
-    snapshot.forEach(doc => {
-      const w = doc.data();
-      const id = doc.id;
-      html += `
-        <tr>
-          <td>${w.name}</td>
-          <td>${w.bank?.bank || "N/A"} - ${w.bank?.accNumber || ""}</td>
-          <td>₦${w.amount}</td>
-          <td>${w.status}</td>
-          <td>${w.requestedAt?.toDate ? w.requestedAt.toDate().toLocaleString() : "N/A"}</td>
-          <td>
-            <button class="approve" onclick="updateWithdrawal('${id}', 'approved')">Approve</button>
-            <button class="reject" onclick="updateWithdrawal('${id}', 'rejected')">Reject</button>
-          </td>
-        </tr>
-      `;
+    db.collection("withdrawals").orderBy("requestedAt", "desc").onSnapshot(snapshot => {
+      let html = "<table><tr><th>Name</th><th>Bank</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr>";
+      snapshot.forEach(doc => {
+        const w = doc.data();
+        const id = doc.id;
+        html += `
+          <tr>
+            <td>${w.name}</td>
+            <td>${w.bank?.bank || "N/A"} - ${w.bank?.accNumber || ""}</td>
+            <td>₦${w.amount}</td>
+            <td>${w.status}</td>
+            <td>${w.requestedAt?.toDate ? w.requestedAt.toDate().toLocaleString() : "N/A"}</td>
+            <td>
+              <button class="approve" onclick="updateWithdrawal('${id}', 'approved')">Approve</button>
+              <button class="reject" onclick="updateWithdrawal('${id}', 'rejected')">Reject</button>
+            </td>
+          </tr>
+        `;
+      });
+      html += "</table>";
+      document.getElementById("withdrawals-list").innerHTML = html;
     });
-    html += "</table>";
-    document.getElementById("withdrawals-list").innerHTML = html;
-  });
-}
+  }
 
   // Approve or reject withdrawal
   async function updateWithdrawal(id, status) {
     await db.collection("withdrawals").doc(id).update({ status });
     alert(`Withdrawal ${status}`);
+    loadWithdrawals();
   }
 
   // Logout
